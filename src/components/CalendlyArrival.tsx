@@ -1,4 +1,6 @@
 "use client"
+import { ContactReview } from "./ContactReview"
+import { contactReviewProblem, type ContactReview as Review } from "@/lib/contact-review"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { emptyPrivacy } from "@/lib/privacy/policy"
@@ -7,6 +9,7 @@ type Booking = { id: string; reservaId: string; inicio: string; fin: string; cor
 type Event = { id: string; nombre: string; fecha: string; lugar: string }
 const inputClass = "mt-2 block w-full rounded-lg border p-3"
 export function CalendlyArrival({ cita, onClose }: { cita: Booking; onClose: () => void }) {
+  const [contactReview, setContactReview] = useState<Review | null>(null)
   const [events, setEvents] = useState<Event[]>([]), [eventoId, setEvent] = useState("")
   const [nombreBebe, setBaby] = useState(""), [fechaNacimiento, setBirth] = useState(""), [rutBebe, setRut] = useState("")
   const [nombreApoderado, setGuardian] = useState(""), [telefono, setPhone] = useState(""), [correo, setEmail] = useState(cita.correo || "")
@@ -26,10 +29,12 @@ export function CalendlyArrival({ cita, onClose }: { cita: Booking; onClose: () 
   function changed() { requestId.current = null; setError("") }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (working.current) return
+    const problem = contactReviewProblem(contactReview, nombreApoderado, correo)
+    if (problem) { setError(problem); return }
     working.current = true; setBusy(true); setError("")
     requestId.current ??= crypto.randomUUID()
     try {
-      const response = await fetch("/api/recepcion/calendly", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: requestId.current, eventoId, reservaId: cita.reservaId, invitadoId: cita.id, nombreBebe, fechaNacimiento, rutBebe, nombreApoderado, telefono, correo, numero: numero ? Number(numero) : "", autorizado, confirmado, privacidad: { ...emptyPrivacy, datos: autorizado } }) })
+      const response = await fetch("/api/recepcion/calendly", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: requestId.current, confirmacionContacto: contactReview, eventoId, reservaId: cita.reservaId, invitadoId: cita.id, nombreBebe, fechaNacimiento, rutBebe, nombreApoderado, telefono, correo, numero: numero ? Number(numero) : "", autorizado, confirmado, privacidad: { ...emptyPrivacy, datos: autorizado } }) })
       const value = await response.json()
       if (!response.ok) throw new Error(value.error || "No pudimos confirmar la llegada.")
       setResult(value.inscripcion)
@@ -47,12 +52,13 @@ export function CalendlyArrival({ cita, onClose }: { cita: Booking; onClose: () 
         <label>Nombre del bebé<input required maxLength={120} autoComplete="off" className={inputClass} value={nombreBebe} onChange={e => setBaby(e.target.value)} /></label>
         <label>Fecha de nacimiento del bebé<input required type="date" className={inputClass} value={fechaNacimiento} onChange={e => setBirth(e.target.value)} /></label>
         <label>RUT del bebé (opcional)<input maxLength={20} className={inputClass} value={rutBebe} onChange={e => setRut(e.target.value)} /></label>
-        <label>Nombre del apoderado<input required maxLength={120} autoComplete="off" className={inputClass} value={nombreApoderado} onChange={e => setGuardian(e.target.value)} /></label>
+        <label>Nombre del apoderado<input required maxLength={120} autoComplete="off" className={inputClass} value={nombreApoderado} onChange={e => { setContactReview(null); setGuardian(e.target.value) }} /></label>
         <label>Teléfono (opcional)<input type="tel" maxLength={25} className={inputClass} value={telefono} onChange={e => setPhone(e.target.value)} /></label>
-        <label>Correo de contacto confirmado (opcional)<input type="email" maxLength={254} className={inputClass} value={correo} onChange={e => setEmail(e.target.value)} /></label>
+        <label>Correo de contacto confirmado (opcional)<input type="email" maxLength={254} className={inputClass} value={correo} onChange={e => { setContactReview(null); setEmail(e.target.value) }} /></label>
       </fieldset>
       <p className="text-sm">Si no aparece un evento para esa fecha, administración debe crearlo. La llegada solo se confirma el día de la cita. No se vincula una cuenta familiar por coincidencia de correo.</p>
       <label className="flex items-start gap-3"><input disabled={busy} type="checkbox" checked={confirmado} onChange={e => setConfirmed(e.target.checked)} /><span>Recepción comprobó con la familia el bebé, el apoderado y que esta es su reserva.</span></label>
+      <ContactReview nombre={nombreApoderado} correo={correo} value={contactReview} onChange={setContactReview} disabled={busy} />
       <EvaluationConsent checked={autorizado} onChange={setConsent} disabled={busy} />
       <p className="text-sm">En una inscripción existente se conservan sus datos y permisos. Si están pendientes o retirados, utiliza la gestión de autorizaciones antes de vincular.</p>
       <button className="rounded-full bg-teal-700 px-5 py-3 text-white disabled:opacity-50" disabled={busy || !eventoId || !confirmado || !autorizado}>{busy ? "Comprobando cita y guardando…" : "Vincular cita y confirmar llegada"}</button>

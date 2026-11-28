@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import assert from "node:assert/strict"
 import { createHmac, randomInt, randomUUID } from "node:crypto"
 import { paperConsent, familyConsent } from "./privacy-fixtures.mjs"
@@ -31,7 +32,7 @@ export async function resultContactChecks({ db, base, browsers = false, resetGlo
   const directEvent = await createEvent(admin, "Contacto directo con evento", 20, false)
   async function fixture(label) {
     const token = randomUUID(), email = `contact-${token}@example.test`, guardian = `Apoderado ficticio ${label}`
-    const response = await kine("/api/evaluaciones", post({ eventoId:directEvent.id, ...paperConsent, declaracion: { ...paperConsent.declaracion, declarante: guardian }, nombre: `Bebé contacto ${label} ${token}`, rut: `${randomInt(30000000, 99999999)}-1`, correo: email, fnac: "2026-01-01", ...resultMeasurements() }))
+    const response = await kine("/api/evaluaciones", post(withConfirmedContact({ eventoId:directEvent.id, ...paperConsent, declaracion: { ...paperConsent.declaracion, declarante: guardian }, nombre: `Bebé contacto ${label} ${token}`, rut: `${randomInt(30000000, 99999999)}-1`, correo: email, fnac: "2026-01-01", ...resultMeasurements() })))
     assert.equal(response.status, 201, `Captura propia sin cuenta: ${await response.clone().text()}`)
     const { evaluacionId: id } = await response.json()
     const stored = (await db.query('SELECT e."autorId",e."pacienteId",e."autorizacionId",e."correoPadre",e."filaId",p."apoderadoId",a.datos,a."correoResultados",a.seguimiento,a."versionTexto" FROM "Evaluacion" e JOIN "Paciente" p ON p.id=e."pacienteId" JOIN "AutorizacionPrivacidad" a ON a.id=e."autorizacionId" WHERE e.id=$1', [id])).rows[0]
@@ -257,7 +258,7 @@ export async function resultContactChecks({ db, base, browsers = false, resetGlo
   const dateParts = new Intl.DateTimeFormat("en", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date())
   const part = type => dateParts.find(value => value.type === type).value
   await db.query('UPDATE "Evento" SET fecha=$1::date WHERE id=$2', [`${part("year")}-${part("month")}-${part("day")}`, linkEvent.id])
-  const onsite = await json(reception, "/api/recepcion/presencial", post({ ...paperConsent, id: randomUUID(), eventoId: linkEvent.id, nombreBebe: `Bebé contacto familiar ${randomUUID()}`, fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado contacto familiar ficticio", correo: f1.user.email, telefono: "" }), 201)
+  const onsite = await json(reception, "/api/recepcion/presencial", post(withConfirmedContact({ ...paperConsent, id: randomUUID(), eventoId: linkEvent.id, nombreBebe: `Bebé contacto familiar ${randomUUID()}`, fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado contacto familiar ficticio", correo: f1.user.email, telefono: "" })), 201)
   const active = (await json(kine, "/api/kinesiologia/atencion")).atencion
   if (active) await json(kine, "/api/kinesiologia/devolver", post({ atencionId: active.id, reservaId: active.reservaId }))
   const attention = (await json(kine, "/api/kinesiologia/llamar", post({ id: randomUUID(), eventoId: linkEvent.id }))).atencion

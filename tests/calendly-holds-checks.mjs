@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import { browserCalendlyHolds } from "./browser-calendly-holds.mjs"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
@@ -22,7 +23,7 @@ export async function calendlyHoldsChecks({ db, client, signIn, password, accoun
   return {reservaId,invitadoId}
  }
  const a=booking(),b=booking(10),endpoint="/api/calendly/cupos"
- const local=(nombre)=>({...paperConsent,id:randomUUID(),eventoId:eventId,nombreBebe:nombre,fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado ficticio",correo:""})
+ const local=(nombre)=>(withConfirmedContact({...paperConsent,id:randomUUID(),eventoId:eventId,nombreBebe:nombre,fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado ficticio",correo:""}))
  const status=async()=>json(reception,`${endpoint}?eventoId=${eventId}`)
  const sync=()=>json(reception,endpoint,{eventoId:eventId})
  const beforeMails=mails.length,beforeBabies=(await db.query('SELECT count(*)::int n FROM "Paciente"')).rows[0].n
@@ -57,13 +58,13 @@ export async function calendlyHoldsChecks({ db, client, signIn, password, accoun
  value=await status();assert.equal(value.sincronizadaAt,newer.sincronizadaAt);assert.equal(value.bloqueada,false);assert.equal(value.protegidos,2)
  const normal=await json(reception,"/api/recepcion/presencial",local("Bebé presencial con cupo libre"),201)
  assert(normal.inscripcion.numero)
- const reg={...familyConsent,id:randomUUID(),eventoId:eventId,nombreBebe:"Bebé web bloqueado",fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado ficticio"}
+ const reg=withConfirmedContact({...familyConsent,id:randomUUID(),eventoId:eventId,nombreBebe:"Bebé web bloqueado",fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado ficticio"})
  await json(apoderado.request,"/api/familias/inscripciones",reg,409)
  await json(other,"/api/recepcion/presencial",local("No robar cupo de Calendly"),409)
  const available=(await json(anonymous,"/api/eventos/disponibles")).eventos.find(row=>row.id===eventId)
  assert.equal(available.disponibles,0);assert.equal(available.listaEspera,true)
  await json(apoderado.request,"/api/familias/lista-espera",{...reg,id:randomUUID(),nombreBebe:"Bebé esperando un cupo",aceptaAsignacion:true})
- const body={id:randomUUID(),eventoId:eventId,...a,nombreBebe:"Bebé con reserva protegida",fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado QA",correo:"",autorizado:true,confirmado:true,privacidad:{...paperConsent.privacidad}}
+ const body=withConfirmedContact({id:randomUUID(),eventoId:eventId,...a,nombreBebe:"Bebé con reserva protegida",fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado QA",correo:"",autorizado:true,confirmado:true,privacidad:{...paperConsent.privacidad}})
  const results=await Promise.all([reception("/api/recepcion/calendly",post(body)),other("/api/recepcion/calendly",post({...body,id:randomUUID()}))])
  for(const result of results)assert.equal(result.status,200,JSON.stringify(await result.clone().json()))
  const receipt=(await results[0].json()).inscripcion

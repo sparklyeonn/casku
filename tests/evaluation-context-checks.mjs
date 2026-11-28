@@ -1,10 +1,17 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {paperConsent} from './privacy-fixtures.mjs'
 export async function evaluationContextChecks({db,kine,reception,admin,anonymous,family,post,createEvent,mails}){
  const a=await createEvent(admin,'Evaluación directa A',10,false),b=await createEvent(admin,'Evaluación directa B',10,false)
- const payload={...paperConsent,nombre:'Bebé contexto ficticio',rut:'37888999-1',fnac:'2026-01-01',correo:'contexto@example.test',ap:140,bp:120,di:135,dd:138,protocolo:'casku-craneometria-v2',distanciaPOEtragusDer:100,distanciaPOEtragusIzq:108}
+ const payload=withConfirmedContact({...paperConsent,nombre:'Bebé contexto ficticio',rut:'37888999-1',fnac:'2026-01-01',correo:'contexto@example.test',ap:140,bp:120,di:135,dd:138,protocolo:'casku-craneometria-v2',distanciaPOEtragusDer:100,distanciaPOEtragusIzq:108})
  const beforePatients=(await db.query('SELECT count(*)::int n FROM "Paciente"')).rows[0].n,beforeMails=mails.length
+ // El contacto se revisa en servidor antes de crear pacientes, consentimientos o evaluaciones.
+ for(const change of [{confirmacionContacto:null},{nombreApoderado:""},{correo:"otro@example.test"},{confirmacionContacto:{...payload.confirmacionContacto,correoRepetido:"otro@example.test"}}]) {
+  const denied=await kine('/api/evaluaciones',post({...payload,eventoId:a.id,...change}));assert.equal(denied.status,400)
+ }
+ assert.equal((await db.query('SELECT count(*)::int n FROM "Paciente"')).rows[0].n,beforePatients)
+ assert.equal(mails.length,beforeMails)
  for(const eventoId of[undefined,null,'',randomUUID()])assert.equal((await kine('/api/evaluaciones',post({...payload,eventoId}))).status,400)
  assert.equal((await db.query('SELECT count(*)::int n FROM "Paciente"')).rows[0].n,beforePatients,'Sin evento válido no se crean fichas parciales')
  for(const [client,status]of[[anonymous,401],[family,401],[reception,403],[admin,403]])assert.equal((await client('/api/evaluaciones',post({...payload,eventoId:a.id}))).status,status)

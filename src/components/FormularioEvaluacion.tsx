@@ -1,5 +1,7 @@
 "use client"
 
+import { ContactReview } from "./ContactReview"
+import { contactReviewProblem, type ContactReview as Review } from "@/lib/contact-review"
 import { evaluationOriginLabel, type EvaluationOrigin } from "@/lib/evaluation-context"
 import { EvaluationConsent } from "./PrivacyFields"
 import { PRIVACY_VERSION } from "@/lib/privacy/policy"
@@ -13,6 +15,7 @@ import { measurementForm, measurementValues, validMeasurements } from "@/lib/mea
 export type AssignedForm = { id: string; reservaId: string; numero: number; origenEvaluacion?: EvaluationOrigin; evento: { nombre: string }; bebe: { nombre: string; rut: string; fnac: string }; correo: string }
 export default function FormularioEvaluacion({ profesional, atencion }: { profesional: string; atencion?: AssignedForm }) {
   const formId = useId()
+  const [contactReview, setContactReview] = useState<Review | null>(null)
   const [authorized, setAuthorized] = useState(false)
   const [eventos, setEventos] = useState<Array<{id:string;nombre:string;fecha:string;lugar:string}>>([])
   const [eventoId, setEventoId] = useState("")
@@ -33,7 +36,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
     }).catch(error=>{if(!controller.signal.aborted)setContextError(error instanceof Error?error.message:"No pudimos consultar los eventos.")}).finally(()=>{if(!controller.signal.aborted)setContextLoading(false)})
     return ()=>controller.abort()
   }, [atencion, contextAttempt])
-  const initial = { nombre: atencion?.bebe.nombre || "", rut: atencion?.bebe.rut || "", fnac: atencion?.bebe.fnac || "", correo: atencion?.correo || "", ...measurementForm() }
+  const initial = { nombreApoderado: "", nombre: atencion?.bebe.nombre || "", rut: atencion?.bebe.rut || "", fnac: atencion?.bebe.fnac || "", correo: atencion?.correo || "", ...measurementForm() }
   const [form, setForm] = useState({
     ...initial,
   })
@@ -45,7 +48,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
   const inFlight = useRef(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }))
+  const set = (k: string, v: string) => { if (k === "nombreApoderado" || k === "correo") setContactReview(null); setForm(f => ({ ...f, [k]: v })) }
 
   const measures = measurementValues(form)
   const medidasOk = validMeasurements(measures, true)
@@ -64,6 +67,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
     if (!form.correo && !atencion) return mostrarToast("⚠ Ingresa el correo del padre/madre")
     if (!form.nombre || (!atencion && !form.rut)) return mostrarToast("⚠ Completa los datos del paciente")
 
+    if (!atencion) { const problem = contactReviewProblem(contactReview, form.nombreApoderado, form.correo); if (problem) return mostrarToast(problem) }
     inFlight.current = true
     setGuardando(true)
     try {
@@ -71,7 +75,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(atencion ? { atencionId: atencion.id, reservaId: atencion.reservaId, ...measures } : {
-          ...form, eventoId, autorizacionPresencial: authorized, privacidad: { version: PRIVACY_VERSION, datos: authorized, correoResultados: false, seguimiento: false },
+          ...form, confirmacionContacto: contactReview, eventoId, autorizacionPresencial: authorized, privacidad: { version: PRIVACY_VERSION, datos: authorized, correoResultados: false, seguimiento: false },
           ...measures,
 
         }),
@@ -81,7 +85,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
       mostrarToast("Evaluación guardada como borrador. Ya puedes revisarla.")
       setSavedId(data.evaluacionId)
       if (atencion) setGuardada(true)
-      else { setForm(initial); setAuthorized(false) }
+      else { setForm(initial); setAuthorized(false); setContactReview(null) }
     } catch (error) {
       mostrarToast(error instanceof Error ? error.message : "Error al guardar. Intenta de nuevo.")
     } finally {
@@ -134,6 +138,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
         </div>
       </div>
 
+      {!atencion && <section className="mb-5 space-y-4"><label className="block">Nombre del apoderado<input required maxLength={120} value={form.nombreApoderado} onChange={e => set("nombreApoderado", e.target.value)} className="mt-2 block w-full rounded-lg border p-3" /></label><ContactReview nombre={form.nombreApoderado} correo={form.correo} value={contactReview} onChange={setContactReview} /></section>}
       <MeasurementFields value={form} onChange={set} required />
       <section className="craneometry-professional"><p className="casku-eyebrow">Profesional responsable</p><p>{profesional}</p></section>
       <CraneometryReference measurements={measures} />
@@ -141,7 +146,7 @@ export default function FormularioEvaluacion({ profesional, atencion }: { profes
 
       {/* Botones */}
       <div className="team-evaluation-actions flex flex-wrap gap-3">
-        <button onClick={() => { setForm(initial); setAuthorized(false) }} className="border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 px-4 py-2.5 rounded-lg text-sm font-medium hover:border-gray-400 transition">
+        <button onClick={() => { setForm(initial); setAuthorized(false); setContactReview(null) }} className="border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 px-4 py-2.5 rounded-lg text-sm font-medium hover:border-gray-400 transition">
           {atencion ? "Limpiar medidas" : "Limpiar"}
         </button>
         {!atencion && <EvaluationConsent checked={authorized} onChange={setAuthorized} disabled={guardando} />}

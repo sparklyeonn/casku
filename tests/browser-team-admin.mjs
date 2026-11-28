@@ -70,6 +70,7 @@ export async function browserTeamAdminChecks({ db, base, password }) {
       await onsiteDetails.getByLabel('Nombre del apoderado que autorizó', { exact: true }).fill('Apoderado ficticio ADMIN')
       await onsiteDetails.getByLabel('Referencia interna del documento', { exact: true }).fill('DOC-ADMIN-FICTICIO')
       await onsiteDetails.getByRole('checkbox', { name: /Revisé la autorización expresa documentada/ }).check()
+      await onsiteDetails.getByRole('checkbox', { name: /Confirmé con el apoderado/ }).check()
       const register = onsiteDetails.getByRole('button', { name: 'Registrar y confirmar llegada', exact: true })
       await expect(register).toBeEnabled()
       const onsiteCreated = page.waitForResponse(response => new URL(response.url()).pathname === '/api/recepcion/presencial' && response.request().method() === 'POST')

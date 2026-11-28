@@ -1,3 +1,4 @@
+import { contactName, contactReviewProblem } from "@/lib/contact-review"
 import { parseEvaluationEvent, EvaluationContextError } from "@/lib/evaluation-context"
 import { complementaryData } from "@/lib/measurement-storage"
 import { randomUUID } from "node:crypto"
@@ -37,6 +38,10 @@ export async function POST(req: Request) {
     if (presencial && body.autorizacionPresencial !== true) throw new PrivacyInputError("El apoderado debe marcar la autorización antes de guardar.")
     const declaration = presencial ? null : paperDeclaration(body.declaracion)
     if (privacy.correoResultados || privacy.seguimiento) throw new PrivacyInputError("El correo clínico requiere autorización desde una cuenta familiar verificada.")
+    const nombreApoderado = typeof body.nombreApoderado === "string" ? contactName(body.nombreApoderado) : ""
+    const problem = contactReviewProblem(body.confirmacionContacto, nombreApoderado, data.correo)
+    if (problem) throw new InvalidEvaluation(problem)
+    if (declaration && contactName(declaration.declarante) !== nombreApoderado) throw new PrivacyInputError("La autorización documentada debe corresponder al apoderado confirmado.")
     const evaluacion = await prisma.$transaction(async tx => {
       const events = await tx.$queryRaw<Array<{id:string}>>`SELECT id FROM "Evento" WHERE id=${eventoId}::uuid FOR SHARE`
       if (!events.length) throw new EvaluationContextError("El evento ya no está disponible. Selecciona otro evento antes de guardar.")
@@ -47,8 +52,7 @@ export async function POST(req: Request) {
       if (paciente && (paciente.nombre.trim().toLocaleLowerCase() !== data.nombre.toLocaleLowerCase() || paciente.fechaNacimiento.toISOString().slice(0, 10) !== data.fecha.toISOString().slice(0, 10))) throw new PatientConflict()
       if (!paciente) paciente = await tx.paciente.create({ data: { rut: data.rut, nombre: data.nombre, fechaNacimiento: data.fecha } })
       const id = randomUUID()
-      const previous = presencial ? await tx.cambioPrivacidad.findFirst({where:{autorizacion:{pacienteId:paciente.id}},orderBy:{createdAt:"desc"},select:{declarante:true}}) : null
-      const consent = declaration ?? { declarante: previous?.declarante || "Apoderado presente sin nombre registrado", canal: "CASILLA_PRESENCIAL" as const }
+      const consent = declaration ?? { declarante: nombreApoderado, canal: "CASILLA_PRESENCIAL" as const }
       const authorization = await recordConsent(tx, { pacienteId: paciente.id, eventoId, apoderadoId: null, ambito: `evaluacion:${id}` }, privacy, { id: user.id, role: user.role }, consent)
       const result = await tx.evaluacion.create({ data: { id, eventoId, origen: "DIRECTA_SIN_INSCRIPCION", autorizacionId: authorization.id,
         autorId: user.id, pacienteId: paciente.id, correoPadre: data.correo, anteroposterior: data.ap, biparietal: data.bp,

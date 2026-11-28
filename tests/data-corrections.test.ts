@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { correctionInput, rutVariants } from "../src/lib/data-corrections/input.ts"
@@ -11,7 +12,7 @@ test("correcciones: valida identidad y motivo, sin aceptar propietarios ni campo
 })
 test("correcciones: distingue contacto presencial de correo verificado", () => {
   assert.throws(() => correctionInput({ ...base, seccion: "APODERADO", datos: { nombre: "Apoderado", correo: "nuevo@example.com" } }))
-  const contact = correctionInput({ ...base, seccion: "CONTACTO", datos: { nombre: "Apoderado", correo: " CONTACTO@example.com ", telefono: " +56  9 1234 " } })
+  const contact = correctionInput(withConfirmedContact({ ...base, seccion: "CONTACTO", datos: { nombre: "Apoderado", correo: " CONTACTO@example.com ", telefono: " +56  9 1234 " } }))
   assert.equal(contact.seccion, "CONTACTO"); if (contact.seccion !== "CONTACTO") throw new Error("Tipo inesperado")
   assert.equal(contact.datos.correo, "contacto@example.com"); assert.equal(contact.datos.telefono, "+56 9 1234")
   assert.deepEqual(rutVariants("12345678-5"), ["12345678-5", "12.345.678-5"])

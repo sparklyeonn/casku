@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import { browserCalendlyArrivalChecks } from "./browser-calendly-arrival.mjs"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
@@ -42,7 +43,7 @@ export async function calendlyLinkChecks({ db, client, signIn, password, account
   function payload(changes = {}) {
     const id = randomUUID(), reservaId = "event-" + randomUUID(), invitadoId = "guest-" + randomUUID()
     bookingFixtures.set(reservaId, { invitadoId, inicio: new Date(now), fin: new Date(now.getTime() + 10 * 60000) })
-    return { id, eventoId: eventId, reservaId, invitadoId, nombreBebe: "Bebé " + id, fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado QA", telefono: "", correo: "qa@example.test", autorizado: true, confirmado: true, privacidad: privacy, ...changes }
+    return withConfirmedContact({ id, eventoId: eventId, reservaId, invitadoId, nombreBebe: "Bebé " + id, fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado QA", telefono: "", correo: "qa@example.test", autorizado: true, confirmado: true, privacidad: privacy, ...changes })
   }
   const mailBefore = mails.length, first = payload()
   assert.equal((await client()(url, post(first))).status, 401)

@@ -162,11 +162,13 @@ test("disponibilidad usa capacidad protegida y fecha de Chile sin exponer inform
 
 function renderReceipt(administration) {
   let index = 0
-  const states = [{}, {}, false, false, "", "", { id: input.id, numero: 5, bebe: "Bebé ficticio", apoderado: "Persona ficticia" }, "PENDIENTE"]
+  const states = [null, {}, {}, false, false, "", "", { id: input.id, numero: 5, bebe: "Bebé ficticio", apoderado: "Persona ficticia" }, "PENDIENTE"]
   const jsx = (type, props) => ({ type, props })
   const component = load("src/components/OnsiteRegistration.tsx", {
     "react/jsx-runtime": { jsx, jsxs: jsx, Fragment: "fragment" },
     react: { useState: () => [states[index++], () => {}], useRef: () => ({ current: null }) },
+    "./ContactReview": { ContactReview: "contact-review" },
+    "@/lib/contact-review": { contactReviewProblem: () => null },
     "./PrivacyFields": { PaperPrivacy: "paper-privacy", emptyDeclaration: {} },
     "@/lib/privacy/policy": { PRIVACY_VERSION: "test" },
     "next/image": { default: "qr-image" }, "./ReceptionLinking": { ReceptionLinking: "reception-linking" },

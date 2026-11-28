@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import { browserCalendlyHooks } from "./browser-calendly-hooks.mjs"
 import assert from "node:assert/strict"
 import { randomUUID, createHmac } from "node:crypto"
@@ -57,7 +58,7 @@ export async function calendlyHooksChecks({db,client,signIn,password,accounts,ad
  assert.equal((await anonymous(endpoint,signed(notice(later)))).status,202);await waitFor(later)
  assert.equal((await status()).protegidos,0)
  assert.equal((await json(reception,`/api/calendly/cupos?eventoId=${tomorrowId}`)).protegidos,1)
- async function arrive(row,name){await anonymous(endpoint,signed(notice(row)));await waitFor(row);return (await json(reception,"/api/recepcion/calendly",{id:randomUUID(),eventoId:eventId,reservaId:row.reservaId,invitadoId:row.invitadoId,nombreBebe:name,fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado QA",autorizado:true,confirmado:true,privacidad:paperConsent.privacidad})).inscripcion}
+ async function arrive(row,name){await anonymous(endpoint,signed(notice(row)));await waitFor(row);return (await json(reception,"/api/recepcion/calendly",withConfirmedContact({id:randomUUID(),eventoId:eventId,reservaId:row.reservaId,invitadoId:row.invitadoId,nombreBebe:name,fechaNacimiento:"2026-01-01",nombreApoderado:"Apoderado QA",autorizado:true,confirmado:true,privacidad:paperConsent.privacidad}))).inscripcion}
  const active=booking(today,true),receipt=await arrive(active,"Bebé webhook activo")
  const called=(await json(kine,"/api/kinesiologia/llamar",{id:randomUUID(),eventoId:eventId})).atencion;assert.equal(called.numero,receipt.numero)
  const original=(await db.query('SELECT id,numero,"qrToken","pacienteId","eventoId","citaInicio" FROM "Inscripcion" WHERE id=$1',[receipt.id])).rows[0]

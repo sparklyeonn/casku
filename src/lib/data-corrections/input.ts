@@ -1,3 +1,4 @@
+import { contactReviewProblem } from "../contact-review.ts"
 import { chileToday, FamilyInputError, normalizeEmail, normalizeRut } from "../families/input.ts"
 export function object(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new FamilyInputError("Revisa los datos enviados.")
@@ -33,6 +34,8 @@ export function correctionInput(value: unknown) {
   }
   if (raw.seccion === "CONTACTO") {
     const correo = data.correo === "" || data.correo === null || data.correo === undefined ? null : normalizeEmail(data.correo)
+    const problem = contactReviewProblem(raw.confirmacionContacto, nombre, correo)
+    if (problem) throw new FamilyInputError(problem)
     return { ...base, seccion: "CONTACTO" as const, datos: { nombre, correo, telefono } }
   }
   throw new FamilyInputError("Selecciona los datos que necesitas corregir.")

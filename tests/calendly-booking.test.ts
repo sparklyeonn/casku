@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { confirmedBooking, bookingId } from "../src/lib/calendly/booking.ts"
@@ -31,7 +32,7 @@ test("cita: rechaza cancelaciones, reprogramaciones, cuenta o tipo ajenos e invi
   for (const value of ["../guest", "guest?a=b", "https://otro.test", "", null]) assert.throws(() => bookingId(value))
 })
 test("llegada Calendly: exige confirmación y autorización; ignora identidad de cuenta y horario enviados", () => {
-  const raw = { id: "047c4f7f-a32f-4f4a-96c3-39da98abb14f", eventoId: "047c4f7f-a32f-4f4a-96c3-39da98abb140", nombreBebe: "Bebé QA", fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado QA", reservaId: "event", invitadoId: "guest", confirmado: true, autorizado: true, privacidad: { ...emptyPrivacy, datos: true }, origen: "PRESENCIAL", apoderadoId: "intruso", citaInicio: "2000-01-01" }
+  const raw = withConfirmedContact({ id: "047c4f7f-a32f-4f4a-96c3-39da98abb14f", eventoId: "047c4f7f-a32f-4f4a-96c3-39da98abb140", nombreBebe: "Bebé QA", fechaNacimiento: "2026-01-01", nombreApoderado: "Apoderado QA", reservaId: "event", invitadoId: "guest", confirmado: true, autorizado: true, privacidad: { ...emptyPrivacy, datos: true }, origen: "PRESENCIAL", apoderadoId: "intruso", citaInicio: "2000-01-01" })
   const value = parseCalendlyArrival(raw)
   for (const key of ["origen", "apoderadoId", "citaInicio"]) assert(!Object.hasOwn(value, key))
   for (const change of [{ confirmado: false }, { autorizado: false }, { numero: "1" }, { numero: 0 }, { privacidad: { ...raw.privacidad, correoResultados: true } }, { fechaNacimiento: "2026-02-30" }]) assert.throws(() => parseCalendlyArrival({ ...raw, ...change }))

@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import { paperConsent } from "./privacy-fixtures.mjs"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
@@ -14,7 +15,7 @@ export async function onsiteChecks({ db, client, signIn, password, accounts, adm
   const today = `${part("year")}-${part("month")}-${part("day")}`
   const setToday = event => db.query('UPDATE "Evento" SET fecha=$1::date WHERE id=$2', [today, event.id])
   async function currentEvent(name, cupos, open = false) { const event = await createEvent(admin, name, cupos, open); await setToday(event); return event }
-  const input = (event, name, changes = {}) => ({ ...paperConsent, id: randomUUID(), eventoId: event.id, nombreBebe: name, fechaNacimiento: "2026-01-01", nombreApoderado: "Familia presencial ficticia", correo: "", telefono: "", ...changes })
+  const input = (event, name, changes = {}) => (withConfirmedContact({ ...paperConsent, id: randomUUID(), eventoId: event.id, nombreBebe: name, fechaNacimiento: "2026-01-01", nombreApoderado: "Familia presencial ficticia", correo: "", telefono: "", ...changes }))
   async function onsite(payload, request = reception) {
     const response = await request("/api/recepcion/presencial", post(payload)), data = await response.json()
     assert([200, 201].includes(response.status), `Registro presencial: ${response.status}`)

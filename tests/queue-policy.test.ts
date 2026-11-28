@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import test from "node:test"
 import assert from "node:assert/strict"
 import { chooseNext, type QueueCandidate } from "../src/lib/queue/policy.ts"
@@ -38,11 +39,11 @@ test("fila: la espera reiniciada prevalece sobre una llegada original antigua", 
   assert.equal(next.entrada.id, "día"); assert.equal(next.motivo, "TURNO_PRESENCIAL")
 })
 test("presencial: permite bebé sin RUT ni correo y no acepta seleccionar dueño desde el navegador", () => {
-  const raw = { id: "047c4f7f-a32f-4f4a-96c3-39da98abb14f", eventoId: "047c4f7f-a32f-4f4a-96c3-39da98abb140", nombreBebe: " Bebé ficticio ", fechaNacimiento: "2026-01-01", nombreApoderado: " Familia ficticia ", origen: "PREVIA", apoderadoId: "intruso" }
+  const raw = withConfirmedContact({ id: "047c4f7f-a32f-4f4a-96c3-39da98abb14f", eventoId: "047c4f7f-a32f-4f4a-96c3-39da98abb140", nombreBebe: " Bebé ficticio ", fechaNacimiento: "2026-01-01", nombreApoderado: " Familia ficticia ", origen: "PREVIA", apoderadoId: "intruso" })
   const parsed = parseOnsiteInput(raw)
   assert.equal(parsed.correo, null); assert.equal(parsed.bebe.rut, null)
   assert(!Object.hasOwn(parsed, "apoderadoId")); assert(!Object.hasOwn(parsed, "origen"))
-  assert.equal(parseOnsiteInput({ ...raw, correo: " FAMILIA@example.com " }).correo, "familia@example.com")
+  assert.equal(parseOnsiteInput(withConfirmedContact({ ...raw, correo: " FAMILIA@example.com " })).correo, "familia@example.com")
   assert.throws(() => parseOnsiteInput({ ...raw, bebeId: "otro-bebe" }), FamilyInputError)
   assert.throws(() => parseOnsiteInput({ ...raw, correo: "incorrecto" }), FamilyInputError)
 })

@@ -1,3 +1,4 @@
+import { withConfirmedContact } from "./contact-fixtures.mjs"
 import { familyConsent, paperConsent } from "./privacy-fixtures.mjs"
 import assert from "node:assert/strict"
 import { randomUUID, randomBytes } from "node:crypto"
@@ -11,7 +12,7 @@ export async function linkingChecks({ db, client, signIn, password, accounts, ad
   const part = key => parts.find(p => p.type === key).value
   await db.query('UPDATE "Evento" SET fecha=$1::date WHERE id=$2', [`${part("year")}-${part("month")}-${part("day")}`, event.id])
   async function onsite(name, guardian = "Familia presencial ficticia") {
-    const response = await reception("/api/recepcion/presencial", post({ ...paperConsent, id: randomUUID(), eventoId: event.id, nombreBebe: name, fechaNacimiento: "2026-01-01", nombreApoderado: guardian, correo: "", telefono: "" }))
+    const response = await reception("/api/recepcion/presencial", post(withConfirmedContact({ ...paperConsent, id: randomUUID(), eventoId: event.id, nombreBebe: name, fechaNacimiento: "2026-01-01", nombreApoderado: guardian, correo: "", telefono: "" })))
     assert.equal(response.status, 201); return (await response.json()).inscripcion
   }
   const source = await onsite("Bebé para vincular"), sourceId = source.id

@@ -334,3 +334,23 @@ Esta sección reemplaza el pendiente anterior de aplicar la migración de contex
 - Lint, unitarias y tipos aprobados antes de las pruebas reales. Evidencia final en /private/tmp/casku-followup-20261129-unit-final.log y logs lint/types del mismo prefijo. No se hizo commit ni push; se conservaron los cambios anteriores del panel en la carpeta.
 
 - Cierre de validacion del29/11: lint EXIT0,257 pruebas unitarias aprobadas, tsc --noEmit EXIT0 y git diff --check limpio. Dos recibos ACCEPTED conservados, reintento sin nuevos envios; no afirmar entrega al buzon sin evidencia adicional.
+
+
+## MAQUETA CON UN SOLO BLOQUE DE ORIENTACION GENERAL - 29/11/2026
+
+- La usuaria pidio una NUEVA VISTA FICTICIA con indicadores originales y un unico bloque general debajo, sin programar ni enviar. No es aprobacion de una regla clinica de seleccion general ni de un lote. No se sustituyeron la version anterior por indicador ni los recibos de pruebas aceptados.
+- scripts/lib/expo-followup-general-preview.mjs genera exclusivamente una maqueta ficticia (identidad de ejemplo fija), con texto de ejemplo del catalogo institucional elegido manualmente. Categoria del texto de ejemplo no equivale a diagnostico conjunto. reglaOrientacion y clasificacionConjunta permanecen null; aprobado y aptoParaEnvio false; capacidades enviar/programar false. No usa maximo, promedio o mayoria, ni recalcula resultados.
+- Se conservan valores y categorias de los indicadores validos y el cierre desde Si tienes dudas, WhatsApp y logo. Se omiten los indicadores pendientes y se mantiene el alcance historico de CI/CVA disponibles. Un solo bloque Orientacion general de Casku al terminar los resultados.
+- Reproducible sin transporte: node --experimental-strip-types scripts/previsualizar-seguimiento-expo.mjs --ficticia-orientacion-general. No existe variante privadas-general ni acepta send/schedule. No se leyeron pacientes, base operativa, archivos.env o manifiestos reales.
+- HTML privado: test-results/seguimiento-expo-20261130/vista-previa-ficticia-orientacion-general.html. Copia compartible SOLO FICTICIA y capturas escritorio/celular en el directorio de visualizaciones de Codex: casku-seguimiento-general-20261129-v1.html, -escritorio.png y -celular.png.
+- Verificado visualmente y por navegador: un solo encabezado general despues de resultados, logo visible y sin desbordamiento a1000px y390px. Cuatro nuevas pruebas de conservacion, unicidad/orden, seleccion manual, discordancias, historicos/pendientes y restricciones ficticias sin transporte. Lint EXIT0,261 unitarias aprobadas, tsc --noEmit EXIT0 y git diff --check limpio. Evidencia /private/tmp/casku-general-preview-*.log.
+- Cero correos enviados o programados en esta etapa. Para uso real sigue faltando definir con Casku el criterio de orientacion general, mas la documentacion de autorizaciones y revalidacion del lote ya pendientes. La migracion del panel no se aplica en esta tarea. No se hizo commit/push.
+
+
+## TEXTOS NUEVOS DE LA MAQUETA GENERAL — 29/11/2026
+
+- Actualizada la vista ficticia con los cinco textos revisados (Normal, Leve, Moderada, Severa y Muy severa). Leve conserva la redacción aprobada: «Al dormir, recuerda acostarlo boca arriba». Normal indica únicamente rango normal y controles habituales; las demás orientaciones remiten a conversar con Casku sin solicitar valoración presencial.
+- Catálogo independiente GENERAL_TEXT_VERSION casku-orientacion-general-textos-20261129-v2 y maqueta v2. No se modifica el catálogo anterior por indicador ni sus recibos. Un solo bloque general bajo los resultados originales; cierre, contacto y WhatsApp conservados. Selección manual de Leve exclusivamente para el ejemplo ficticio, sin inferir una gravedad conjunta.
+- Copia compartible ficticia casku-seguimiento-general-20261129-v2.html y capturas -escritorio.png/-celular.png en visualizaciones de Codex. Capturas revisadas, sin desbordamiento, logo visible y bloque único.
+- Verificación: lint aprobado; 261 pruebas unitarias aprobadas con Node 22; TypeScript y git diff --check aprobados. Evidencia de unitarias /private/tmp/casku-general-v2-tests.log. El intento inicial de encadenar comandos solo aplicó Node 22 al primer comando; se corrigió exportando PATH para toda la comprobación.
+- No se consultaron ni modificaron datos operativos, credenciales o consentimientos. Cero envíos y programación; sin commit ni push. Siguen pendientes el criterio para orientación general en casos reales, el respaldo de autorizaciones y la revalidación del lote.

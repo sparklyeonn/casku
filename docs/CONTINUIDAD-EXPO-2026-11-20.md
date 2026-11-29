@@ -354,3 +354,62 @@ Esta sección reemplaza el pendiente anterior de aplicar la migración de contex
 - Copia compartible ficticia casku-seguimiento-general-20261129-v2.html y capturas -escritorio.png/-celular.png en visualizaciones de Codex. Capturas revisadas, sin desbordamiento, logo visible y bloque único.
 - Verificación: lint aprobado; 261 pruebas unitarias aprobadas con Node 22; TypeScript y git diff --check aprobados. Evidencia de unitarias /private/tmp/casku-general-v2-tests.log. El intento inicial de encadenar comandos solo aplicó Node 22 al primer comando; se corrigió exportando PATH para toda la comprobación.
 - No se consultaron ni modificaron datos operativos, credenciales o consentimientos. Cero envíos y programación; sin commit ni push. Siguen pendientes el criterio para orientación general en casos reales, el respaldo de autorizaciones y la revalidación del lote.
+
+
+## PRUEBAS FICTICIAS DE ORIENTACIÓN GENERAL V2 — 29/11/2026
+
+- La usuaria autorizó expresamente enviar la nueva versión ficticia a sus dos correos de prueba habituales. Brevo aceptó exactamente dos mensajes con asunto «PRUEBA · Orientación general Casku · Datos ficticios». Aceptación del proveedor comprobada; recepción en los buzones pendiente de confirmar por la usuaria.
+- Un único bloque general, texto Leve elegido manualmente para el ejemplo, indicadores originales ficticios y pie/WhatsApp conservados. Catálogo general v2 separado del anterior por indicador. No se infiere una gravedad conjunta ni se aprueba el lote real.
+- Runner, vista exacta enviada, autorización limitada a pruebas y dos recibos ACCEPTED guardados privadamente en test-results/seguimiento-expo-20261130/prueba-general-v2-20261129 (carpeta0700, archivos0600, excluidos de Git y Vercel). Claves test-followup-general-v2-20261129 distintas de los envíos anteriores. Recibos impiden repetir aceptados; estados inciertos requieren revisión. No ejecutar de nuevo para reenviar.
+- Modo pruebas y lista cerrada de dos destinatarios solo en el proceso, automatización0; transporte existente y sus guardas conservados. No se modificaron archivos.env, configuración de producción, datos operativos ni consentimientos. Cero envíos familiares, cero programados. Los95correos antiguos no se reenviaron.
+- Cuatro pruebas específicas de la maqueta aprobadas y recibos locales verificados. Sin commit ni push. Pendientes previos de autorización documentada, criterio clínico general y revalidación del lote continúan sin cambios.
+
+
+## REVISIÓN DE RESULTADOS NORMALES — 29/11/2026
+
+- Consulta operativa de solo lectura y nueva revisión independiente del seguimiento:95evaluaciones,90técnicamente disponibles y5bloqueadas (2rebotes permanentes con supresión,3temporales). Cero aprobadas automáticamente, cero programación/envíos. No se recalcularon indicadores ni se aplicaron exclusiones.
+-12evaluaciones con todos los indicadores disponibles normales:9con los cuatro indicadores originales completos;3incompletas (2históricas CI/CVA y1con pendiente omitido). Las12sin bloqueos técnicos; eso no acredita autorización ni aprobación del lote.68mezclan normales y alterados;15no tienen indicadores disponibles normales.
+- Detalle identificable SOLO PRIVADO en test-results/seguimiento-expo-20261130/revision-normales-20261129.html y.json, permisos0600, excluido de Git/Vercel. Conserva nombres/correos/resultados originales y limitaciones. No incluir datos personales en documentación versionada.
+
+
+## COMPARACIÓN DEL LOTE CON PDF DE ÍNDICES — 29/11/2026
+
+- Leídas y renderizadas ambas páginas de INDICES CRANEOMETRIAS.pdf. Comparación de los310indicadores originales disponibles del lote95contra sus rangos literales, sin recalcular fórmulas ni clasificar los omitidos. Cero discrepancias de categoría en los disponibles; eso no acredita calidad clínica de mediciones.
+- CI:40normales,13braquicefalia leve,2dolicocefalia leve,12braquicefalia moderada,9severa,1muy severa,18pendientes omitidos. CVA:23normal,48leve,21moderada,3severa. CVAI:17normal,29leve,19moderada,3severa,3muy severa;24históricos sin resultado. DPOE:65normal,1leve,1muy severa;4pendientes omitidos y24históricos sin resultado. Sin gravedad conjunta.
+- INCIDENCIA NUEVA PARA REVISIÓN ANTES DE PROGRAMAR: un DPOE original figura como927mm. No se cambió el valor ni se validó clínicamente. Aunque supera el umbral de muy severa, requiere revisión expresa; no usar automáticamente esa categoría como conclusión fiable. Referencia identificable únicamente en informe privado. No se creó un bloqueo operativo ni se modificaron pacientes o envíos.
+- Informe privado completo: test-results/seguimiento-expo-20261130/resultados95-comparacion-pdf-20261129.html,0600, excluido Git/Vercel. Conserva los95casos y diferencia originales, ausentes y pendientes. El PDF contiene huecos decimales y límites DPOE superpuestos; no se inventaron reglas. Cero envíos/programación y sin commit/push.
+
+
+## REVISIÓN PUNTUAL DEL DPOE927 — 29/11/2026
+
+- Consulta dirigida a la única evaluación del lote cuyo DPOE original es927mm, con transacción REPEATABLE READ READ ONLY y ROLLBACK. Datos personales y medidas únicamente en test-results/seguimiento-expo-20261130/revision-caso-dpoe-20261129.json (0600, excluido Git/Vercel).
+- El valor resulta de las distancias registradas100mm y1027mm: diferencia absoluta927mm. Revisión actual1, coincidente con el lote anterior; no hay revisiones de evaluación ni versiones de publicación familiar para ese caso. No se deduce la cifra correcta ni se corrige automáticamente. Requiere confirmar la medida original con la profesional antes de usar DPOE en seguimiento; los demás indicadores permanecen sin cambios.
+- No se creó un bloqueo operativo, alteró registro o envió/programó correo. Sigue pendiente resolución explícita antes de preparar el lote. No se hizo commit/push.
+
+
+## FILTRO DE ALTERACIONES Y NUEVOS TEXTOS — 29/11/2026
+
+- La usuaria pide seguimiento solo con al menos un indicador original válido leve/moderado/severo/muy severo. Preparado filtro privado sobre la última revisión, sin tocar la base ni automatizar:83con alteración(82correos),9normales completos excluidos,3incompletos sin alteración confirmada retenidos para revisión. De los83,78sin bloqueos técnicos de entrega(77correos);5bloqueados por rebotes(2permanentes/supresión y3temporales). No confundir disponibilidad con aprobación final.
+- Corrección de DPOE comunicada por usuaria: distancia izquierda correcta102,7mm, pendiente de aplicar con trazabilidad por instrucción explícita; no se alteró registro. Ese caso conserva CIsevero y sigue entre candidatos independientemente del DPOE. Revisar antes de cualquier uso de su resultado anterior.
+- La usuaria aportó explicaciones de un osteópata para leve, moderada y severa/muy severa. Guardados literalmente por separado y preparada redacción propuesta sin atribuir hábitos de sueño únicamente por la categoría ni llamar asimetría a todos los cambios delCI. No reemplaza el catálogo aprobado, recibos o muestras anteriores. Texto nuevo pendiente de revisión; guía común por niveles en un bloque, sin diagnóstico global calculado.
+- Archivos privados0600excluidos Git/Vercel: test-results/seguimiento-expo-20261130/filtro-alteraciones-20261129.json y textos-osteopata-propuesta-20261129.json. Respaldo de permisos y revalidación final siguen pendientes; cero consentimientos creados/envíos/programación. No commit/push.
+
+
+## CORRECCIÓN DPOE APLICADA CON HISTORIAL — 29/11/2026
+
+- La usuaria autorizó expresamente corregir la distancia izquierda a102,7mm conservando historial y registrando el error confirmado por la profesional, sin programar/enviar. APLICADO mediante transacción serializable dirigida a una sola evaluación, con bloqueo de fila, revisión esperada1y comprobaciones de consentimiento de datos, autoría, ausencia de publicación familiar y correos pendientes/inciertos. Revisión actual2.
+- Cambios exclusivos en la evaluación: distancia izquierda1027→102,7mm, texto diagnóstico DPOE muy severa→normal, revisión1→2. DPOE calculado2,7mm. Distancia derecha100mm, AP/BP/diagonales,CI,CVA,CVAI,recomendación,autoría y demás campos conservados. No se cambiaron reglas clínicas.
+- Historial nativo RevisionEvaluacion conserva snapshots anterior/nuevo y metadata nueva.correccion con motivo, campo, valores, confirmación profesional comunicada por la usuaria y autorización de mantenimiento. Actor explícito de mantenimiento, distinto de una cuenta profesional: no se simuló inicio de sesión ni ejecución por Francisca. AccesoPrivado registra CORREGIR_DIGITACION_CONFIRMADA/MANTENIMIENTO_AUTORIZADO. No se alteraron permisos ni se crearon consentimientos.
+- Respaldo anterior y recibo de commit privados0600en test-results/seguimiento-expo-20261130/respaldo-previo-correccion-dpoe-20261129.json y recibo-correccion-dpoe-20261129.json. Runner privado corregir-dpoe-confirmado-20261129.mjs: preflight leído primero; aplicación única; comprobación posterior detecta YA_CORREGIDO_NO_REPETIR sin duplicar historial. Verificados campos sin cambios, historia, metadata y huella del ledger de correo intacta dentro de la transacción. No se cargó transporte de Brevo ni se realizaron peticiones de correo.
+- Revisión de seguimiento refrescada después:95casos,89técnicamente disponibles y6bloqueados(5rebotes previos y1VERSION_O_DATOS_CAMBIADOS por esta corrección). IMPORTANTE: referencia anterior del23/11y sus mensajes permanecen inmutables; el preparador bloquea la reutilización del DPOE927. Antes de preparar el lote real hay que incorporar explícitamente la revisión2y su resultado corregido en una nueva referencia, sin cambiar evidencia histórica ni saltarse el bloqueo de versión. Filtro y reportes anteriores son fotos previas y deben revalidarse, no sirven para afirmar elegibilidad actual.
+- Cero correos enviados/programados, sin publicaciones, migraciones, commits ni push. No se modificó código versionado: runner/recibos son privados y excluidos de Git/Vercel.
+
+
+## VISTA FICTICIA CON GUÍA COMÚN DEL OSTEÓPATA POR NIVELES — 29/11/2026
+
+- Solicitud: actualizar exclusivamente la vista previa sin programar/enviar. Nueva variante separada scripts/lib/expo-followup-levels-preview.mjs, versión expo-seguimiento-guia-niveles-ficticia-20261129-v1 y huella propia. No modifica las versiones anteriores, los recibos de pruebas ni el catálogo generalv2.
+- Un único bloque Orientación general de Casku debajo de todos los resultados, con introducción para consultar cada indicador y tres párrafos: Leve, Moderada, Severa o muy severa. Textos adaptados de la descripción del osteópata y de la propuesta ya presentada; no afirman hábitos de sueño por la categoría ni asignan una gravedad general. Normal no lleva consejo en esta variante de seguimiento para alteraciones. Los indicadores normales que acompañan otros alterados conservan su resultado original.
+- Indicadores ficticios originales sin recalcular, históricos CI/CVA y omisión de pendientes conservados; pie desde Si tienes dudas, logo y WhatsApp oficial intactos. Guardia de identidad ficticia, aprobado/aptoParaEnvio false y capacidades enviar/programar false; sin destino, transporte, base operativa o lectura de destinatarios reales. No cambia el filtro ni resuelve consentimientos.
+- Reproducir: node --experimental-strip-types scripts/previsualizar-seguimiento-expo.mjs --ficticia-orientacion-niveles. HTML privado vista-previa-ficticia-orientacion-niveles.html. Copia compartible SOLOFICTICIA y capturas escritorio/celular: casku-seguimiento-niveles-20261129-v1.html y sufijos-escritorio.png/-celular.png en visualizaciones Codex.
+- Verificación: lint aprobado,265pruebas unitarias aprobadas(incluye4nuevas de bloque único/resultados/pie, discordancias, históricos/pendientes y aislamiento sin transporte), TypeScript aprobado y git diff --check limpio. Navegador1000px/390px: logo visible, bloque único con tres niveles y sin desbordamiento; captura celular revisada visualmente. Logs /private/tmp/casku-levels-{lint,tests,types}.log.
+- No se programaron ni enviaron correos, no se modificaron datos clínicos en esta tarea y no se hizo commit/push. La corrección del DPOE de la tarea anterior está aplicada y sigue requiriendo incorporar explícitamente su revisión2en el nuevo lote sin reutilizar la referencia histórica. Aprobación final, respaldos y revisión de destinatarios continúan pendientes.

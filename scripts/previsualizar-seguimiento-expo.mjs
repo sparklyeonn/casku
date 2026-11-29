@@ -1,3 +1,4 @@
+import {levelsAdvicePreview,levelsPreviewPage} from './lib/expo-followup-levels-preview.mjs'
 import {generalAdviceMockup,generalMockupPage} from './lib/expo-followup-general-preview.mjs'
 import {followupAdvicePreview,adviceSelectionsFromOriginal} from './lib/expo-followup-advice-preview.mjs'
 import assert from 'node:assert/strict'
@@ -9,11 +10,16 @@ import {readPrivate} from './lib/daily-reminders.mjs'
 import {followupPreview,previewPage,PREVIEW_VERSION} from './lib/expo-followup-preview.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),folder=resolve(root,'test-results/seguimiento-expo-20261130')
-export function parsePreviewArgs(args){assert(args.length===1&&['--ficticia','--ficticia-con-consejos','--ficticia-orientacion-general','--privadas'].includes(args[0]),'Solo vistas ficticias o --privadas; sin opciones de programación o envío');return args[0]}
+export function parsePreviewArgs(args){assert(args.length===1&&['--ficticia','--ficticia-con-consejos','--ficticia-orientacion-general','--ficticia-orientacion-niveles','--privadas'].includes(args[0]),'Solo vistas ficticias o --privadas; sin opciones de programación o envío');return args[0]}
 export const fictitiousRow={bebe:'Bebé de ejemplo',profesional:'Profesional de ejemplo',fechaEvaluacion:'2026-11-21T15:00:00.000Z',protocolo:'casku-craneometria-v2',indicadores:[{nombre:'CI',valor:'85,7 %',clasificacion:'Braquicefalia leve'},{nombre:'CVA',valor:'3 mm',clasificacion:'Leve'},{nombre:'CVAI',valor:'2,17 %',clasificacion:'Leve'},{nombre:'DPOE',valor:'3 mm',clasificacion:'Normal'}]}
 async function writePrivate(file,body){const h=await open(file,'w',0o600);try{await h.chmod(0o600);await h.writeFile(body);await h.sync()}finally{await h.close()}}
 export async function main(args=process.argv.slice(2)){
  const mode=parsePreviewArgs(args),base=resolve(root,'test-results');await mkdir(base,{recursive:true});assert.equal(await realpath(base),base);await mkdir(folder,{recursive:true,mode:0o700});assert.equal(await realpath(folder),folder);await chmod(folder,0o700)
+ if(mode==='--ficticia-orientacion-niveles'){
+  const message=levelsAdvicePreview(fictitiousRow),file=resolve(folder,'vista-previa-ficticia-orientacion-niveles.html')
+  await writePrivate(file,levelsPreviewPage(message))
+  return {estado:'VISTA_FICTICIA_ORIENTACION_NIVELES',archivo:file,aprobado:false,aptoParaEnvio:false,envios:0,programados:0}
+ }
  if(mode==='--ficticia-orientacion-general'){
   // Selección explícita solo para ilustrar esta maqueta: no determina una gravedad global.
   const message=generalAdviceMockup(fictitiousRow,'Leve'),file=resolve(folder,'vista-previa-ficticia-orientacion-general.html')

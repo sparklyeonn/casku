@@ -14,6 +14,7 @@ export function TeamNavigation({ role, assignedForm = false }: { role: Role; ass
     ...(role === "KINESIOLOGO" ? [{ href: "/kinesiologia/resultados", label: "Mis resultados" }, { href: "/evaluacion", label: "Evaluación sin inscripción" }] : []),
     ...(role === "ADMIN" ? [{ href: "/administracion/correos", label: "Correos" }, { href: "/administracion/privacidad", label: "Trazabilidad" }] : []),
   ]
+  work.push({ href: "/incidencias", label: "Incidencias y calidad de datos" })
   const account = [{ href: "/seguridad", label: "Seguridad y sesiones" }, { href: "/equipo/cambiar-clave", label: "Cambiar contraseña" }]
   function links(items: typeof account) {
     return items.map(({ href, label }) => {

@@ -41,6 +41,7 @@ model CambioCuentaEquipo {
 }
 
 model Evento {
+  incidencias GestionIncidencia[]
   autorizaciones AutorizacionPrivacidad[]
   ultimoOrdenEspera Int @default(0)
   listaEspera ListaEspera[]
@@ -803,4 +804,38 @@ model ResultadoContacto {
  updatedAt DateTime @updatedAt
  @@unique([evaluacionId, revision, contexto])
  @@index([actorId, createdAt])
+}
+
+// Revisión humana separada de las fichas y de los permisos de envío.
+model GestionIncidencia {
+ clave String @id
+ eventoId String @db.Uuid
+ evento Evento @relation(fields:[eventoId], references:[id], onDelete:Restrict)
+ entidad String
+ entidadId String
+ codigo String
+ estado String @default("PENDIENTE")
+ revision Int @default(0)
+ huella String
+ responsableId String?
+ responsableNombre String?
+ updatedAt DateTime @default(now()) @updatedAt
+ cambios CambioIncidencia[]
+ @@index([eventoId, estado])
+}
+model CambioIncidencia {
+ id String @id @db.Uuid
+ clave String
+ incidencia GestionIncidencia @relation(fields:[clave], references:[clave], onDelete:Restrict)
+ revision Int
+ actorId String
+ actorNombre String
+ perfilActor String
+ accion String
+ motivo String
+ huella String
+ anterior String
+ nueva String
+ createdAt DateTime @default(now())
+ @@unique([clave, revision])
 }

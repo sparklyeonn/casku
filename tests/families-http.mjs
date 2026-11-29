@@ -1,3 +1,4 @@
+import { incidentsChecks } from "./incidents-checks.mjs"
 import { calendlyHooksChecks } from "./calendly-hooks-checks.mjs"
 import { calendlyHoldsChecks } from "./calendly-holds-checks.mjs"
 import { calendlyFixtureServer, calendlyLinkChecks, calendlyFixtureState } from "./calendly-link-checks.mjs"
@@ -199,7 +200,9 @@ try {
     assert(secondaryReady)
   }
   const admin = client(); assert.equal((await signIn(admin, "equipo", { email: adminAccount.email, password })).role, "ADMIN")
-  if (process.argv.includes("--result-contact-only")) {
+  if (process.argv.includes("--incidents-only")) {
+    await incidentsChecks({db,client,signIn,password,accounts:receptionAccounts,admin,anonymous:client(),family,post,createEvent,mails,secret:authSecret,base,browsers:production||browserTests})
+  } else if (process.argv.includes("--result-contact-only")) {
     const anonymous=client(),f1=await family("contact-scope-family1@example.com"),f2=await family("contact-scope-family2@example.com")
     await resultContactChecks({ db, client, signIn, password, accounts: receptionAccounts, admin, anonymous, f1, f2, post, createEvent, mails, mailAttempts, authSecret, base, browsers:production||browserTests,
       resetGlobalLogin: async () => {
@@ -423,6 +426,8 @@ try {
     await browserQueueChecks({db,base,accounts:extraAccounts.slice(4),password,admin,family,post,createEvent})
     await db.query(`UPDATE "LimiteSolicitud" SET "expiraAt"=CURRENT_TIMESTAMP-interval '1 second' WHERE clave=$1`,[globalLoginKey])
   }
+  await incidentsChecks({db,client,signIn,password,accounts:receptionAccounts,admin,anonymous,family,post,createEvent,mails,secret:authSecret,base,browsers:production})
+  await db.query(`UPDATE "LimiteSolicitud" SET "expiraAt"=CURRENT_TIMESTAMP-interval '1 second' WHERE clave=$1`,[globalLoginKey])
   await mailAdminChecks({db,client,signIn,password,accounts:receptionAccounts,admin,anonymous,family,post,createEvent,mails,setMailFailure:value=>{failConfirmation=value}})
   await db.query(`UPDATE "LimiteSolicitud" SET "expiraAt"=CURRENT_TIMESTAMP-interval '1 second' WHERE clave=$1`,[globalLoginKey])
   await teamPasswordChecks({db,client,signIn,password,admin,anonymous,f1,post,mails,secret:authSecret,production,setFailure:value=>{failAll=value},processRecovery:async()=>{const response=await anonymous("/api/interno/recuperaciones/procesar",{method:"POST",headers:{authorization:`Bearer ${authSecret}`}});assert.equal(response.status,200);const result=await response.json();assert.equal(typeof result.procesadas,"number");return result}})

@@ -1,3 +1,4 @@
+import {followupAdvicePreview,adviceSelectionsFromOriginal} from './lib/expo-followup-advice-preview.mjs'
 import assert from 'node:assert/strict'
 import {mkdir,realpath,chmod,open} from 'node:fs/promises'
 import {resolve,dirname} from 'node:path'
@@ -7,13 +8,14 @@ import {readPrivate} from './lib/daily-reminders.mjs'
 import {followupPreview,previewPage,PREVIEW_VERSION} from './lib/expo-followup-preview.mjs'
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),folder=resolve(root,'test-results/seguimiento-expo-20261130')
-export function parsePreviewArgs(args){assert(args.length===1&&['--ficticia','--privadas'].includes(args[0]),'Solo --ficticia o --privadas; sin opciones de programación o envío');return args[0]}
+export function parsePreviewArgs(args){assert(args.length===1&&['--ficticia','--ficticia-con-consejos','--privadas'].includes(args[0]),'Solo --ficticia, --ficticia-con-consejos o --privadas; sin opciones de programación o envío');return args[0]}
 export const fictitiousRow={bebe:'Bebé de ejemplo',profesional:'Profesional de ejemplo',fechaEvaluacion:'2026-11-21T15:00:00.000Z',protocolo:'casku-craneometria-v2',indicadores:[{nombre:'CI',valor:'85,7 %',clasificacion:'Braquicefalia leve'},{nombre:'CVA',valor:'3 mm',clasificacion:'Leve'},{nombre:'CVAI',valor:'2,17 %',clasificacion:'Leve'},{nombre:'DPOE',valor:'3 mm',clasificacion:'Normal'}]}
 async function writePrivate(file,body){const h=await open(file,'w',0o600);try{await h.chmod(0o600);await h.writeFile(body);await h.sync()}finally{await h.close()}}
 export async function main(args=process.argv.slice(2)){
  const mode=parsePreviewArgs(args),base=resolve(root,'test-results');await mkdir(base,{recursive:true});assert.equal(await realpath(base),base);await mkdir(folder,{recursive:true,mode:0o700});assert.equal(await realpath(folder),folder);await chmod(folder,0o700)
- if(mode==='--ficticia'){
-  const message=followupPreview(fictitiousRow),file=resolve(folder,'vista-previa-ficticia.html')
+ if(mode==='--ficticia'||mode==='--ficticia-con-consejos'){
+  const withAdvice=mode==='--ficticia-con-consejos'
+  const message=withAdvice?followupAdvicePreview(fictitiousRow,adviceSelectionsFromOriginal(fictitiousRow)):followupPreview(fictitiousRow),file=resolve(folder,withAdvice?'vista-previa-ficticia-consejos.html':'vista-previa-ficticia.html')
   await writePrivate(file,previewPage(message,{fictitious:true}))
   return {estado:'VISTA_FICTICIA_SIN_ENVIO',archivo:file,aprobado:false,envios:0,programados:0}
  }

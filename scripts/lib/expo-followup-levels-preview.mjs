@@ -12,15 +12,20 @@ export const LEVELS_ADVICE = Object.freeze([
 export const LEVELS_TEXT_HASH = createHash('sha256').update(JSON.stringify({ intro: LEVELS_INTRO, niveles: LEVELS_ADVICE })).digest('hex')
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 
+// El bloque compartido no contiene pacientes, destinatarios o transporte.
+export function levelsOrientationBlock() {
+  const paragraphs = LEVELS_ADVICE.map(({ categoria, texto }) => `<p style="margin:16px 0 0;color:#004e58"><strong>${escape(categoria)}:</strong> ${escape(texto)}</p>`).join('')
+  const block = `<section aria-label="Orientación general de Casku"><h2>Orientación general de Casku</h2><table role="presentation" width="100%"><tr><td style="padding:20px 22px;background:#eff6f5;border:1px solid #d0dfdd;border-radius:12px"><p style="margin:0;color:#004e58">${escape(LEVELS_INTRO)}</p>${paragraphs}</td></tr></table></section>`
+  const textBlock = ['Orientación general de Casku', LEVELS_INTRO, ...LEVELS_ADVICE.map(({ categoria, texto }) => `${categoria}: ${texto}`)].join('\n\n')
+  return { html: block, text: textBlock }
+}
 export function levelsAdvicePreview(row) {
   if (row?.bebe !== 'Bebé de ejemplo' || row?.profesional !== 'Profesional de ejemplo') throw Error('FICTITIOUS_PREVIEW_ONLY')
   const base = followupPreview(row)
   const htmlMarker = '<h2>Estamos para acompañarte</h2>'
   const textMarker = 'Si tienes dudas sobre el resultado o las indicaciones,'
   if (!base.html.includes(htmlMarker) || !base.text.includes(textMarker)) throw Error('PREVIEW_TEMPLATE_CHANGED')
-  const paragraphs = LEVELS_ADVICE.map(({ categoria, texto }) => `<p style="margin:16px 0 0;color:#004e58"><strong>${escape(categoria)}:</strong> ${escape(texto)}</p>`).join('')
-  const block = `<section aria-label="Orientación general de Casku"><h2>Orientación general de Casku</h2><table role="presentation" width="100%"><tr><td style="padding:20px 22px;background:#eff6f5;border:1px solid #d0dfdd;border-radius:12px"><p style="margin:0;color:#004e58">${escape(LEVELS_INTRO)}</p>${paragraphs}</td></tr></table></section>`
-  const textBlock = ['Orientación general de Casku', LEVELS_INTRO, ...LEVELS_ADVICE.map(({ categoria, texto }) => `${categoria}: ${texto}`)].join('\n\n')
+  const { html: block, text: textBlock } = levelsOrientationBlock()
   return { ...base, version: LEVELS_PREVIEW_VERSION,
     html: base.html.replace(htmlMarker, block + htmlMarker),
     text: base.text.replace(textMarker, textBlock + '\n\n' + textMarker),

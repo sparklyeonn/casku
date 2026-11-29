@@ -3,13 +3,18 @@ import {join} from 'node:path'
 import {validateResultBatch} from '../../src/lib/results/expo-scheduled-message.ts'
 import {withLock,readPrivate,durableWrite,assertWindow,queued} from './daily-reminders.mjs'
 const check=(ok,code)=>{if(!ok)throw new Error(code)}
-export async function scheduleResultBatch({dir,plan,approval,db,config,deliver,payloadFor,recipientFor,fetcher,revalidate,revalidateItem,now=Date.now,onProgress=()=>{}}){
+export async function scheduleResultBatch(options){
+ return scheduleApprovedBatch({...options,validate:validateResultBatch,reasonPrefix:'EXPO_PROGRAMADO'})
+}
+// Shared transport retains the original wrapper and its fixed validator for the95initial results.
+export async function scheduleApprovedBatch({dir,plan,approval,db,config,deliver,payloadFor,recipientFor,fetcher,revalidate,revalidateItem,validate,reasonPrefix,now=Date.now,onProgress=()=>{}}){
  return withLock(dir,async()=>{
-  validateResultBatch(plan,approval);assertWindow(plan,now())
+  check(typeof validate==='function'&&['EXPO_PROGRAMADO','EXPO_SEGUIMIENTO_SEMANA'].includes(reasonPrefix),'INVALID_BATCH_VALIDATOR')
+  validate(plan,approval);assertWindow(plan,now())
   await revalidate(plan)
   const approved={...config,testRecipients:[...new Set(plan.items.map(item=>item.correo))]}
   const entries=[]
-  // Complete preflight for all 95 messages before the first network mutation.
+  // Complete preflight for every approved message before the first network mutation.
   for(const item of plan.items){
    const message={...item.message,scheduledAt:plan.scheduledAt,batchId:plan.batchId}
    const payload=payloadFor(message,approved,item.key)
@@ -35,7 +40,7 @@ export async function scheduleResultBatch({dir,plan,approval,db,config,deliver,p
    assertWindow(plan,now())
    if(entry.providerId){
     if(entry.existing.estado!=='ACEPTADO'){
-     const result=await db.envioTransaccional.updateMany({where:{clave:entry.item.key,hashMensaje:entry.hashMensaje,estado:{in:['ENVIANDO','REVISION']},proveedorId:null},data:{estado:'ACEPTADO',proveedorId:entry.providerId,aceptadoAt:new Date(),bloqueoToken:null,bloqueoHasta:null,motivo:`EXPO_PROGRAMADO:${entry.item.hashDatos}`,disponibleAt:new Date(plan.scheduledAt)}})
+     const result=await db.envioTransaccional.updateMany({where:{clave:entry.item.key,hashMensaje:entry.hashMensaje,estado:{in:['ENVIANDO','REVISION']},proveedorId:null},data:{estado:'ACEPTADO',proveedorId:entry.providerId,aceptadoAt:new Date(),bloqueoToken:null,bloqueoHasta:null,motivo:`${reasonPrefix}:${entry.item.hashDatos}`,disponibleAt:new Date(plan.scheduledAt)}})
      check(result.count===1,'RECOVERY_DB_FAILED');recovered++
     }
     reused++;await onProgress({verified:accepted+reused,total:entries.length});continue
@@ -61,7 +66,7 @@ export async function scheduleResultBatch({dir,plan,approval,db,config,deliver,p
    try{id=await deliver(db,entry.message,entry.item.key,'RESULTADO',approved)}finally{globalThis.fetch=original}
    check(posted&&saved,'MISSING_NATIVE_ACCEPTANCE')
    check((await readPrivate(entry.file)).providerId===id,'PROVIDER_ID_MISMATCH')
-   const tagged=await db.envioTransaccional.updateMany({where:{clave:entry.item.key,estado:'ACEPTADO',proveedorId:id},data:{motivo:`EXPO_PROGRAMADO:${entry.item.hashDatos}`,disponibleAt:new Date(plan.scheduledAt)}})
+   const tagged=await db.envioTransaccional.updateMany({where:{clave:entry.item.key,estado:'ACEPTADO',proveedorId:id},data:{motivo:`${reasonPrefix}:${entry.item.hashDatos}`,disponibleAt:new Date(plan.scheduledAt)}})
    check(tagged.count===1,'ACCEPTANCE_METADATA_FAILED')
    await queued(id,plan,config,fetcher);accepted++;await onProgress({verified:accepted+reused,total:entries.length})
   }

@@ -9,7 +9,7 @@ export async function scheduleResultBatch(options){
 // Shared transport retains the original wrapper and its fixed validator for the95initial results.
 export async function scheduleApprovedBatch({dir,plan,approval,db,config,deliver,payloadFor,recipientFor,fetcher,revalidate,revalidateItem,validate,reasonPrefix,now=Date.now,onProgress=()=>{}}){
  return withLock(dir,async()=>{
-  check(typeof validate==='function'&&['EXPO_PROGRAMADO','EXPO_SEGUIMIENTO_SEMANA'].includes(reasonPrefix),'INVALID_BATCH_VALIDATOR')
+  check(typeof validate==='function'&&['EXPO_PROGRAMADO','EXPO_SEGUIMIENTO_SEMANA','EXPO_SEGUIMIENTO_MES'].includes(reasonPrefix),'INVALID_BATCH_VALIDATOR')
   validate(plan,approval);assertWindow(plan,now())
   await revalidate(plan)
   const approved={...config,testRecipients:[...new Set(plan.items.map(item=>item.correo))]}
